@@ -30,7 +30,7 @@ export const defaultSettings = {
   taxRate: 0,
   numberPrefix: 'INV-',
   numberPadding: 4,
-  defaultTemplate: 'classic',
+  defaultTemplate: 'beat',
   paymentInfo: '',
   terms: 'Payment is due within 14 days of the invoice date.',
 };
