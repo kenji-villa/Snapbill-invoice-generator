@@ -1,32 +1,50 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { calcInvoice, formatMoney } from '../lib/calc';
-import { blankItem, createInvoice } from '../lib/invoice';
+import { STATUSES, blankItem, createInvoice, displayStatus, duplicateInvoice, overdueDays } from '../lib/invoice';
 import { commitNumber, getInvoice, getSettings, saveInvoice } from '../lib/storage';
 import { exportPdf, printInvoice } from '../lib/export';
 import { getTemplate, templates } from '../templates';
+import InvoicePreview from '../components/InvoicePreview.jsx';
 
-export default function Editor() {
+// Keyed by route so switching between invoices always starts from a clean state.
+export default function EditorPage() {
   const { id } = useParams();
+  return <Editor key={id || 'new'} id={id} />;
+}
+
+function Editor({ id }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const paperRef = useRef(null);
   const [invoice, setInvoice] = useState(() => (id && getInvoice(id)) || createInvoice(getSettings()));
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(location.state?.saved ? 'Invoice saved' : '');
 
   const set = (patch) => setInvoice((v) => ({ ...v, ...patch }));
   const setItem = (itemId, patch) =>
     set({ items: invoice.items.map((it) => (it.id === itemId ? { ...it, ...patch } : it)) });
 
   const totals = calcInvoice(invoice);
-  const Template = getTemplate(invoice.template).component;
+  const template = getTemplate(invoice.template);
+  const Template = template.component;
   const isNew = !getInvoice(invoice.id);
+  const late = overdueDays(invoice);
 
   const save = () => {
     const ok = saveInvoice(invoice);
     if (!ok) return setMsg('Could not save. Browser storage is full. Try a smaller logo.');
-    if (isNew) commitNumber();
-    setMsg('Invoice saved');
-    if (!id) navigate(`/edit/${invoice.id}`, { replace: true });
+    if (isNew) {
+      commitNumber();
+      navigate(`/edit/${invoice.id}`, { replace: true, state: { saved: true } });
+    } else {
+      setMsg('Invoice saved');
+    }
+  };
+
+  const duplicate = () => {
+    const copy = duplicateInvoice(invoice);
+    if (!copy) return setMsg('Could not duplicate. Browser storage is full.');
+    navigate(`/edit/${copy.id}`, { state: { saved: true } });
   };
 
   return (
@@ -35,10 +53,20 @@ export default function Editor() {
         <div className="row">
           <label>Number<input value={invoice.number} onChange={(e) => set({ number: e.target.value })} /></label>
           <label>Template
-            <select value={invoice.template} onChange={(e) => set({ template: e.target.value })}>
+            <select value={template.id} onChange={(e) => set({ template: e.target.value })}>
               {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
+        </div>
+        <div className="row">
+          <label>Status
+            <select value={invoice.status} onChange={(e) => set({ status: e.target.value })}>
+              {STATUSES.map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+            </select>
+          </label>
+          <span className={`badge ${displayStatus(invoice)}`}>
+            {late ? `Overdue by ${late} ${late === 1 ? 'day' : 'days'}` : displayStatus(invoice)}
+          </span>
         </div>
         <div className="row">
           <label>Issue date<input type="date" value={invoice.issueDate} onChange={(e) => set({ issueDate: e.target.value })} /></label>
@@ -50,9 +78,9 @@ export default function Editor() {
         <h3>Items</h3>
         {invoice.items.map((it) => (
           <div className="item" key={it.id}>
-            <input placeholder="Description" value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} />
-            <input type="number" min="0" step="0.01" aria-label="Price" value={it.price} onChange={(e) => setItem(it.id, { price: e.target.value })} />
-            <input type="number" min="0" aria-label="Quantity" value={it.qty} onChange={(e) => setItem(it.id, { qty: e.target.value })} />
+            <input className="item-desc" placeholder="Description" aria-label="Description" value={it.description} onChange={(e) => setItem(it.id, { description: e.target.value })} />
+            <input type="number" min="0" step="0.01" placeholder="Price" aria-label="Price" value={it.price} onChange={(e) => setItem(it.id, { price: e.target.value })} />
+            <input type="number" min="0" placeholder="Qty" aria-label="Quantity" value={it.qty} onChange={(e) => setItem(it.id, { qty: e.target.value })} />
             <button className="btn" onClick={() => set({ items: invoice.items.filter((x) => x.id !== it.id) })} disabled={invoice.items.length === 1}>Remove</button>
           </div>
         ))}
@@ -70,16 +98,19 @@ export default function Editor() {
         </div>
         <p className="total-line">Total <b>{formatMoney(totals.total, invoice.currency)}</b></p>
 
-        <div className="row">
+        <div className="row actions">
           <button className="btn btn-primary" onClick={save}>Save invoice</button>
           <button className="btn" onClick={printInvoice}>Print</button>
           <button className="btn" onClick={() => exportPdf(paperRef.current, invoice.number)}>Export PDF</button>
+          {!isNew && <button className="btn" onClick={duplicate}>Duplicate</button>}
         </div>
         {msg && <p role="status">{msg}</p>}
       </div>
 
-      <div className="preview" ref={paperRef}>
-        <Template invoice={invoice} />
+      <div className="preview">
+        <InvoicePreview paperRef={paperRef}>
+          <Template invoice={invoice} />
+        </InvoicePreview>
       </div>
     </section>
   );
