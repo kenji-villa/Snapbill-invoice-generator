@@ -29,6 +29,29 @@ export async function exportPdf(element, filename) {
 
 export const printInvoice = () => window.print();
 
+// Reads a logo and shrinks it to at most 400px wide so it stays small in localStorage.
+export function readLogo(file, maxW = 400) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (!img.width || !img.height) return readImageAsDataUrl(file).then(resolve, reject);
+      const scale = Math.min(1, maxW / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('That file could not be read as an image.'));
+    };
+    img.src = url;
+  });
+}
+
 export const readImageAsDataUrl = (file) =>
   new Promise((resolve, reject) => {
     const r = new FileReader();
