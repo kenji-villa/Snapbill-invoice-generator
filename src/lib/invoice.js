@@ -48,6 +48,7 @@ export function createInvoice(settings) {
     paymentInfo: settings.paymentInfo,
     terms: settings.terms,
     notes: '',
+    amountInWords: '',
     createdAt: new Date().toISOString(),
   };
 }
