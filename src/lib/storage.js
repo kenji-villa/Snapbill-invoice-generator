@@ -27,7 +27,7 @@ function write(key, value) {
 export const defaultSettings = {
   company: { name: '', email: '', phone: '', address: '', website: '', logo: null },
   currency: 'USD',
-  taxRate: 0,
+  taxRate: 15,
   numberPrefix: 'INV-',
   numberPadding: 4,
   defaultTemplate: 'beat',
