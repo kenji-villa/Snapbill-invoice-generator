@@ -38,7 +38,7 @@ export function createInvoice(settings) {
     issueDate: today(),
     dueDate: addDays(today(), 14),
     from: { ...settings.company },
-    client: { name: '', email: '', address: '' },
+    client: { name: '', email: '', phone: '', address: '' },
     items: [blankItem()],
     currency: settings.currency,
     taxRate: settings.taxRate,

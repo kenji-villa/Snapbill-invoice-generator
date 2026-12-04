@@ -11,8 +11,10 @@ import {
 } from "../lib/invoice";
 import {
   commitNumber,
+  getClients,
   getInvoice,
   getSettings,
+  saveClient,
   saveInvoice,
 } from "../lib/storage";
 import { exportPdf, printInvoice, readLogo } from "../lib/export";
@@ -32,6 +34,7 @@ function Editor({ id }) {
   const [invoice, setInvoice] = useState(
     () => (id && getInvoice(id)) || createInvoice(getSettings()),
   );
+  const [clients, setClients] = useState(getClients);
   const [msg, setMsg] = useState(location.state?.saved ? "Invoice saved" : "");
 
   const set = (patch) => setInvoice((v) => ({ ...v, ...patch }));
@@ -74,6 +77,27 @@ function Editor({ id }) {
     } catch (err) {
       setMsg(err.message);
     }
+  };
+
+  const setClient = (patch) => set({ client: { ...invoice.client, ...patch } });
+  const pickClient = (clientId) => {
+    const c = clients.find((x) => x.id === clientId);
+    if (c)
+      set({
+        client: {
+          name: c.name,
+          email: c.email,
+          phone: c.phone,
+          address: c.address,
+        },
+      });
+  };
+  const rememberClient = () => {
+    const r = saveClient(invoice.client);
+    if (!r)
+      return setMsg("Could not save the client. Browser storage is full.");
+    setClients(getClients());
+    setMsg(r.updated ? "Client updated" : "Client saved");
   };
 
   const duplicate = () => {
@@ -160,24 +184,55 @@ function Editor({ id }) {
             </button>
           </div>
         )}
+        {clients.length > 0 && (
+          <label>
+            Saved clients
+            <select value="" onChange={(ev) => pickClient(ev.target.value)}>
+              <option value="">Choose a saved client</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Client name
           <input
             value={invoice.client.name}
-            onChange={(e) =>
-              set({ client: { ...invoice.client, name: e.target.value } })
-            }
+            onChange={(ev) => setClient({ name: ev.target.value })}
           />
         </label>
+        <div className="row">
+          <label>
+            Client email
+            <input
+              type="email"
+              value={invoice.client.email || ""}
+              onChange={(ev) => setClient({ email: ev.target.value })}
+            />
+          </label>
+          <label>
+            Client phone
+            <input
+              value={invoice.client.phone || ""}
+              onChange={(ev) => setClient({ phone: ev.target.value })}
+            />
+          </label>
+        </div>
         <label>
           Client address
           <textarea
             value={invoice.client.address}
-            onChange={(e) =>
-              set({ client: { ...invoice.client, address: e.target.value } })
-            }
+            onChange={(ev) => setClient({ address: ev.target.value })}
           />
         </label>
+        {invoice.client.name.trim() && (
+          <button className="btn" onClick={rememberClient}>
+            Save to clients
+          </button>
+        )}
 
         <h3>Items</h3>
         {invoice.items.map((it) => (
