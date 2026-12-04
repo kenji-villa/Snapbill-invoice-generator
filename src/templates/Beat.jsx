@@ -71,6 +71,7 @@ export default function Beat({ invoice }) {
             <h2 className="beat-label">Bill to</h2>
             {client.name && <p className="beat-strong">{client.name}</p>}
             {client.address && <p className="beat-pre">{client.address}</p>}
+            {client.phone && <p>{client.phone}</p>}
             {client.email && <p>{client.email}</p>}
           </div>
           <div className="beat-from">
