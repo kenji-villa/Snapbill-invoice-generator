@@ -4,6 +4,7 @@ const KEYS = {
   settings: 'snapbill:settings',
   counter: 'snapbill:counter',
   clients: 'snapbill:clients',
+  catalog: 'snapbill:catalog',
 };
 
 function read(key, fallback) {
@@ -92,9 +93,30 @@ export function saveClient(client) {
 
 export const deleteClient = (id) => write(KEYS.clients, read(KEYS.clients, []).filter((c) => c.id !== id));
 
+// Items catalog: services/products you bill often, so you pick them instead of retyping.
+export const getCatalog = () =>
+  read(KEYS.catalog, []).sort((a, b) => (a.description || '').localeCompare(b.description || ''));
+
+// Updates by id, or by matching description; otherwise adds a new item.
+export function saveCatalogItem(item) {
+  const all = read(KEYS.catalog, []);
+  let i = item.id ? all.findIndex((c) => c.id === item.id) : -1;
+  if (i < 0) i = all.findIndex((c) => sameName(c.description, item.description));
+  const rec = {
+    id: i >= 0 ? all[i].id : uid(),
+    description: (item.description || '').trim(),
+    price: Number(item.price) || 0,
+  };
+  if (i >= 0) all[i] = rec;
+  else all.push(rec);
+  return write(KEYS.catalog, all) ? { ...rec, updated: i >= 0 } : null;
+}
+
+export const deleteCatalogItem = (id) => write(KEYS.catalog, read(KEYS.catalog, []).filter((c) => c.id !== id));
+
 export function exportBackup() {
   return JSON.stringify(
-    { version: 1, invoices: getInvoices(), settings: getSettings(), clients: read(KEYS.clients, []), counter: read(KEYS.counter, 0) },
+    { version: 1, invoices: getInvoices(), settings: getSettings(), clients: read(KEYS.clients, []), catalog: read(KEYS.catalog, []), counter: read(KEYS.counter, 0) },
     null,
     2
   );
@@ -106,5 +128,6 @@ export function importBackup(text) {
   write(KEYS.invoices, data.invoices);
   if (data.settings) write(KEYS.settings, data.settings);
   if (Array.isArray(data.clients)) write(KEYS.clients, data.clients);
+  if (Array.isArray(data.catalog)) write(KEYS.catalog, data.catalog);
   if (typeof data.counter === 'number') write(KEYS.counter, data.counter);
 }
