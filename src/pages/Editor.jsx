@@ -11,9 +11,11 @@ import {
 } from "../lib/invoice";
 import {
   commitNumber,
+  getCatalog,
   getClients,
   getInvoice,
   getSettings,
+  saveCatalogItem,
   saveClient,
   saveInvoice,
 } from "../lib/storage";
@@ -35,6 +37,7 @@ function Editor({ id }) {
     () => (id && getInvoice(id)) || createInvoice(getSettings()),
   );
   const [clients, setClients] = useState(getClients);
+  const [catalog, setCatalog] = useState(getCatalog);
   const [msg, setMsg] = useState(location.state?.saved ? "Invoice saved" : "");
 
   const set = (patch) => setInvoice((v) => ({ ...v, ...patch }));
@@ -98,6 +101,24 @@ function Editor({ id }) {
       return setMsg("Could not save the client. Browser storage is full.");
     setClients(getClients());
     setMsg(r.updated ? "Client updated" : "Client saved");
+  };
+
+  const addFromCatalog = (catalogId) => {
+    const c = catalog.find((x) => x.id === catalogId);
+    if (!c) return;
+    const item = { ...blankItem(), description: c.description, price: c.price };
+    const onlyBlank =
+      invoice.items.length === 1 &&
+      !invoice.items[0].description.trim() &&
+      !Number(invoice.items[0].price);
+    set({ items: onlyBlank ? [item] : [...invoice.items, item] });
+  };
+  const rememberItem = (it) => {
+    const r = saveCatalogItem({ description: it.description, price: it.price });
+    if (!r)
+      return setMsg("Could not save to the catalog. Browser storage is full.");
+    setCatalog(getCatalog());
+    setMsg(r.updated ? "Catalog item updated" : "Saved to catalog");
   };
 
   const duplicate = () => {
@@ -270,6 +291,11 @@ function Editor({ id }) {
             >
               Remove
             </button>
+            {it.description.trim() && (
+              <button className="link-btn" onClick={() => rememberItem(it)}>
+                Save to catalog
+              </button>
+            )}
           </div>
         ))}
         <button
@@ -278,6 +304,19 @@ function Editor({ id }) {
         >
           Add item
         </button>
+        {catalog.length > 0 && (
+          <label>
+            Add from catalog
+            <select value="" onChange={(ev) => addFromCatalog(ev.target.value)}>
+              <option value="">Choose a saved item</option>
+              {catalog.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.description} ({formatMoney(c.price, invoice.currency)})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <div className="row">
           <label>
