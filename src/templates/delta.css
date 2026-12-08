@@ -164,10 +164,10 @@
 }
 .dl-pay {
   flex: 1;
-  max-width: 200px;
+  max-width: 180px;
 }
 .dl-totals {
-  width: 230px;
+  width: 258px;
   margin: 0;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -183,20 +183,23 @@
   margin: 0;
   text-align: right;
   padding-left: 12px;
+  white-space: nowrap;
+}
+.dl-totals dt {
+  white-space: nowrap;
 }
 .dl-totals .dl-grand {
   margin-top: 8px;
   padding-top: 10px;
   border-top: 2px solid var(--ink);
   font:
-    800 18px "Bricolage Grotesque Variable",
+    800 17px "Bricolage Grotesque Variable",
     sans-serif;
 }
 
 .dl-sign {
-  margin: auto 150px 0 auto;
+  margin: 44px 0 0 auto;
   width: 200px;
-  padding-top: 56px;
   display: flex;
   flex-direction: column;
   gap: 2px;
