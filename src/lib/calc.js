@@ -30,6 +30,17 @@ export function calcInvoice({ items = [], taxRate = 0, discount = 0, discountTyp
   };
 }
 
+export const CURRENCIES = [
+  { code: 'USD', label: 'US Dollar (USD)', words: 'dollars' },
+  { code: 'ETB', label: 'Ethiopian Birr (ETB)', words: 'birr' },
+];
+
+// Always offers the two supported currencies, plus whatever an older invoice already uses.
+export const currencyOptions = (current) =>
+  CURRENCIES.some((c) => c.code === current) || !current
+    ? CURRENCIES
+    : [...CURRENCIES, { code: current, label: current, words: '' }];
+
 export function formatMoney(amount, currency = 'USD', locale) {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
