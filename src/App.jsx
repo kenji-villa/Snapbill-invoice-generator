@@ -11,6 +11,12 @@ export default function App() {
     <div className="shell">
       <header className="topbar no-print">
         <NavLink to="/" className="brand">
+          <img
+            src={`${import.meta.env.BASE_URL}Logo.png`}
+            alt=""
+            width="28"
+            height="28"
+          />
           SnapBill
         </NavLink>
         <nav>
