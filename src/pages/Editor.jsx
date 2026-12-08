@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { calcInvoice, formatMoney } from "../lib/calc";
+import {
+  CURRENCIES,
+  calcInvoice,
+  currencyOptions,
+  formatMoney,
+} from "../lib/calc";
 import {
   STATUSES,
   blankItem,
@@ -162,6 +167,19 @@ function Editor({ id }) {
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
                   {s[0].toUpperCase() + s.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Currency
+            <select
+              value={invoice.currency}
+              onChange={(ev) => set({ currency: ev.target.value })}
+            >
+              {currencyOptions(invoice.currency).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -351,7 +369,7 @@ function Editor({ id }) {
         <label>
           Amount in words
           <textarea
-            placeholder="e.g. One thousand eight hundred sixty-three dollars"
+            placeholder={`e.g. One thousand two hundred ${CURRENCIES.find((c) => c.code === invoice.currency)?.words || ""}`.trim()}
             value={invoice.amountInWords || ""}
             onChange={(ev) => set({ amountInWords: ev.target.value })}
           />
