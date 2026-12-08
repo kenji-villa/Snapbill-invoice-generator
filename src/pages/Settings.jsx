@@ -6,6 +6,7 @@ import {
   saveSettings,
 } from "../lib/storage";
 import { readLogo } from "../lib/export";
+import { currencyOptions } from "../lib/calc";
 
 export default function Settings() {
   const [s, setS] = useState(getSettings);
@@ -91,14 +92,17 @@ export default function Settings() {
           </div>
         )}
         <label>
-          Currency (ISO code)
-          <input
+          Default currency
+          <select
             value={s.currency}
-            maxLength={3}
-            onChange={(e) =>
-              setS({ ...s, currency: e.target.value.toUpperCase() })
-            }
-          />
+            onChange={(e) => setS({ ...s, currency: e.target.value })}
+          >
+            {currencyOptions(s.currency).map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           Default VAT rate (%)
