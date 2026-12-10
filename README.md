@@ -12,7 +12,7 @@ No account. No server. No database. Your data never leaves your device.
 ![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?logo=vercel&logoColor=white)
 ![Storage](https://img.shields.io/badge/Storage-localStorage-22123f)
 
-[Live demo](https://your-project.vercel.app) · [Report a bug](../../issues) · [Request a feature](../../issues)
+[Live demo](https://snapbill-one.vercel.app/) · [Report a bug](../../issues) · [Request a feature](../../issues)
 
 <img src="docs/screenshots/editor.png" alt="SnapBill invoice editor with live preview" width="880" />
 
