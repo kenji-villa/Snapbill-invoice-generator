@@ -1,7 +1,8 @@
 {
   "name": "snapbill",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Local-first invoice generator. Create, print and export professional invoices from your browser, no account or database needed.",
   "type": "module",
   "scripts": {
     "dev": "vite",

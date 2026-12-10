@@ -320,6 +320,10 @@ table.list td {
     transform: none !important;
     box-shadow: none;
   }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   @page {
     size: A4;
     margin: 0;
